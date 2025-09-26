@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileParserService", "FilePa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataProcessorService", "DataProcessorService\DataProcessorService.csproj", "{9EC7297D-6B68-42AE-848C-C12445D8B5DB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SharedModels", "SharedModels\SharedModels.csproj", "{F49738BC-C65C-47CF-B05A-EC2095B9AB93}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{9EC7297D-6B68-42AE-848C-C12445D8B5DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9EC7297D-6B68-42AE-848C-C12445D8B5DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9EC7297D-6B68-42AE-848C-C12445D8B5DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F49738BC-C65C-47CF-B05A-EC2095B9AB93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F49738BC-C65C-47CF-B05A-EC2095B9AB93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F49738BC-C65C-47CF-B05A-EC2095B9AB93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F49738BC-C65C-47CF-B05A-EC2095B9AB93}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
