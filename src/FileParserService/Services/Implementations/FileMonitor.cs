@@ -5,6 +5,7 @@ using FileParserService.Services.Interfaces;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using SharedModels;
 
 namespace FileParserService.Services.Implementations;
 
