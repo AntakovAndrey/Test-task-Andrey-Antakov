@@ -1,4 +1,4 @@
-﻿using FileParserService.Models;
+﻿using SharedModels;
 
 namespace FileParserService.Services.Interfaces;
 

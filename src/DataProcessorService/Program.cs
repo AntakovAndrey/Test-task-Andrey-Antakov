@@ -1,5 +1,8 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿using DataProcessorService.Services.Implementations;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using SharedModels.Configurations;
 
 var host = CreateHostBuilder(args);
 host.Build().Run();

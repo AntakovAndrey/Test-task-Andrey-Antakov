@@ -1,6 +1,6 @@
 ﻿using System.Xml;
-using FileParserService.Models;
 using FileParserService.Services.Interfaces;
+using SharedModels.Models;
 
 namespace FileParserService.Services.Implementations;
 

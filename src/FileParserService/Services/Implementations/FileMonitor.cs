@@ -1,6 +1,4 @@
-﻿using System.Xml.Serialization;
-using FileParserService.Configurations;
-using FileParserService.Models;
+﻿using FileParserService.Configurations;
 using FileParserService.Services.Interfaces;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;

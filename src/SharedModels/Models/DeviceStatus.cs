@@ -1,6 +1,6 @@
 ﻿using System.Xml.Serialization;
 
-namespace FileParserService.Models;
+namespace SharedModels.Models;
 
 public class DeviceStatus
 {

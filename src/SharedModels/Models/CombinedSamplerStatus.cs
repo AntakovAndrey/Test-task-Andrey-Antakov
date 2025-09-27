@@ -1,6 +1,6 @@
 ﻿using System.Xml.Serialization;
 
-namespace FileParserService.Models;
+namespace SharedModels.Models;
 
 [XmlRoot("CombinedSamplerStatus")]
 public class CombinedSamplerStatus : CombinedDeviceStatus

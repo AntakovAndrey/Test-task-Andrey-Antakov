@@ -1,7 +1,7 @@
 ﻿using System.Xml.Serialization;
-using FileParserService.Models;
 using FileParserService.Services.Interfaces;
 using Microsoft.Extensions.Logging;
+using SharedModels.Models;
 
 namespace FileParserService.Services.Implementations;
 
