@@ -18,26 +18,23 @@ public class FileParser : IFileParser
         _xmlSerializer = new XmlSerializer(typeof(InstrumentStatus));
     }
     
-    public async Task<InstrumentStatus> ParseXmlFile(string filePath)
+    public InstrumentStatus ParseXmlFile(string filePath)
     {
-        try
+        using (FileStream fileStream = new FileStream(filePath, FileMode.OpenOrCreate))
         {
-            using (FileStream fileStream = new FileStream(filePath, FileMode.OpenOrCreate))
+            var result = _xmlSerializer.Deserialize(fileStream) as InstrumentStatus;
+            if (result == null)
             {
-                var result = _xmlSerializer.Deserialize(fileStream) as InstrumentStatus;
-                foreach (var deviceStatus in result.DeviceStatuses)
-                {
-                    var innerXmlType = _innerXmlTypeResolver.ResolveInnerXmlType(deviceStatus.RapidControlStatus);
-                    var innerSerializer = new XmlSerializer(innerXmlType);
-                    var stringReader = new StringReader(deviceStatus.RapidControlStatus);
-                    deviceStatus.CombinedDeviceStatus = innerSerializer.Deserialize(stringReader) as CombinedDeviceStatus ?? throw new NullReferenceException();
-                }
-                return result;
+                throw new FileNotFoundException("The file could not be found or is invalid.");
             }
+            foreach (var deviceStatus in result.DeviceStatuses)
+            {
+                var innerXmlType = _innerXmlTypeResolver.ResolveInnerXmlType(deviceStatus.RapidControlStatus);
+                var innerSerializer = new XmlSerializer(innerXmlType);
+                var stringReader = new StringReader(deviceStatus.RapidControlStatus);
+                deviceStatus.CombinedDeviceStatus = innerSerializer.Deserialize(stringReader) as CombinedDeviceStatus ?? throw new NullReferenceException();
+            }
+            return result;
         }
-        catch
-        {
-        }
-        return null;
     }
 }

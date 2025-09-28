@@ -1,5 +1,4 @@
-﻿using FileParserService.Configurations;
-using FileParserService.Services.Implementations;
+﻿using FileParserService.Services.Implementations;
 using FileParserService.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

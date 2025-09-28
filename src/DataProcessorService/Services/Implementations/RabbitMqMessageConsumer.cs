@@ -1,26 +1,32 @@
 ﻿using System.Text;
 using System.Text.Json;
+using DataProcessorService.Repositories.Interfaces;
+using DataProcessorService.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using SharedModels;
 using SharedModels.Configurations;
+using SharedModels.Models;
 
 namespace DataProcessorService.Services.Implementations;
 
-public class RabbitMqMessageConsumer
+public class RabbitMqMessageConsumer : IRabbitMqConsumer
 {
     private readonly RabbitMqConfiguration _rabbitMqConfiguration;
     private readonly ConnectionFactory _connectionFactory;
     private IChannel _channel;
     private readonly ILogger<RabbitMqMessageConsumer> _logger;
     private AsyncEventingBasicConsumer _consumer;
+    private readonly IModuleRepository _moduleRepository;
 
     public RabbitMqMessageConsumer(
+        IModuleRepository moduleRepository,
         IOptions<RabbitMqConfiguration> rabbitMqConfiguration, 
         ILogger<RabbitMqMessageConsumer> logger)
     {
+        _moduleRepository = moduleRepository;
         _rabbitMqConfiguration = rabbitMqConfiguration.Value;
         _logger = logger;
         _connectionFactory = new ConnectionFactory
@@ -33,13 +39,21 @@ public class RabbitMqMessageConsumer
         ConfigureConnection();
     }
 
-    private Task ConsumerOnReceivedAsync(object sender, BasicDeliverEventArgs eventArgs)
+    private async Task ConsumerOnReceivedAsync(object sender, BasicDeliverEventArgs eventArgs)
     {
         var body = eventArgs.Body.ToArray();
         var jsonMessage = Encoding.UTF8.GetString(body);
         var message = JsonSerializer.Deserialize(jsonMessage,typeof(ProcessingMessage)) as ProcessingMessage;
+        var modules =  message.InstrumentStatus.DeviceStatuses.Select(x=>new Module
+        {
+            ModuleCategoryId = x.ModuleCategoryId,
+            ModuleState = x.CombinedDeviceStatus.ModuleState,
+        }).ToList();
+        foreach (var module in modules)
+        {
+            await _moduleRepository.AddAsync(module);   
+        }
         _logger.LogInformation($"Received message: {message.Id}");
-        return Task.CompletedTask;
     }
 
     private void ConfigureConnection()
@@ -77,9 +91,10 @@ public class RabbitMqMessageConsumer
         await _channel.BasicConsumeAsync(
             queue: _rabbitMqConfiguration.QueueName,
             autoAck: false,
-            consumer: _consumer);
+            consumer: _consumer, 
+            cancellationToken);
         
-        _logger.LogInformation("Started consuming messages from queue: {QueueName}", _rabbitMqConfiguration.QueueName);
+        _logger.LogInformation($"Started consuming messages from queue: {_rabbitMqConfiguration.QueueName}");
     }
 
 }

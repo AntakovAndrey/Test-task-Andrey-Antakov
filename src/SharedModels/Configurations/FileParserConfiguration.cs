@@ -1,4 +1,4 @@
-﻿namespace FileParserService.Configurations;
+﻿namespace SharedModels.Configurations;
 
 
 public class FileParserConfiguration

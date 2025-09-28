@@ -1,6 +1,5 @@
 ﻿using System.Text;
 using System.Text.Json;
-using FileParserService.Configurations;
 using FileParserService.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -63,6 +62,10 @@ public class RabbitMqMessagePublisher : IMessagePublisher
     {
         try
         {
+            if (_channel == null)
+            {
+                throw new NullReferenceException("RabbitMQ channel is null");
+            }
             var jsonMessage = JsonSerializer.Serialize(message);
             var body = Encoding.UTF8.GetBytes(jsonMessage);
             await _channel.BasicPublishAsync(
@@ -71,6 +74,10 @@ public class RabbitMqMessagePublisher : IMessagePublisher
                 body: body
             );
             _logger.LogInformation($"RabbitMQ message published to {_rabbitMqConfiguration.QueueName}");
+        }
+        catch (NullReferenceException ex)
+        {
+            _logger.LogError(ex, "RabbitMQ connection failed");
         }
         catch (Exception ex)
         {
