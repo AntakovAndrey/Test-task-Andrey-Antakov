@@ -4,5 +4,5 @@ namespace FileParserService.Services.Interfaces;
 
 public interface IFileParser
 {
-    public Task<InstrumentStatus> ParseXmlFile(string filePath);
+    public InstrumentStatus ParseXmlFile(string filePath);
 }
