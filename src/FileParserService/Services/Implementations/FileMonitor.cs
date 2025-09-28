@@ -7,17 +7,20 @@ using SharedModels.Configurations;
 
 namespace FileParserService.Services.Implementations;
 
-public class FileMonitor : BackgroundService, IFileMonitor
+public class FileMonitor : BackgroundService
 {
     private readonly IFileParser _fileParser;
     private readonly ILogger<FileMonitor> _logger;
     private readonly FileParserConfiguration _fileParserConfiguration;
+    private readonly IMessagePublisher _messagePublisher;
 
     public FileMonitor(IFileParser fileParser, 
+        IMessagePublisher messagePublisher,
         ILogger<FileMonitor> logger,
         IOptions<FileParserConfiguration> fileParserConfiguration)
     {
         _fileParser = fileParser;
+        _messagePublisher = messagePublisher;
         _logger = logger;
         _fileParserConfiguration = fileParserConfiguration.Value;
     }
@@ -27,19 +30,28 @@ public class FileMonitor : BackgroundService, IFileMonitor
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var files = await GetFilesAsync(_fileParserConfiguration.InputPath);
+            var files = Directory.GetFiles(_fileParserConfiguration.InputPath);
             var tasks = files.Select(async file =>
             {
-                var fileParseResult = await _fileParser.ParseXmlFile(file);
+                try
+                {
+                    var fileParseResult = _fileParser.ParseXmlFile(file);
+                    _logger.LogInformation($"File parsed: {file}");
+                    var processingMessage = new ProcessingMessage
+                    {
+                        Id = Guid.NewGuid(),
+                        InstrumentStatus = fileParseResult
+                    };
+                    await _messagePublisher.PublishMessageAsync(processingMessage);
+                }
+                catch (Exception e)
+                {
+                    _logger.LogError(e, e.Message);
+                    throw;
+                }
             });
             await Task.WhenAll(tasks);
             await Task.Delay(_fileParserConfiguration.Timeout, stoppingToken);
         }
-    }
-
-    public async Task<List<string>> GetFilesAsync(string path)
-    {
-        var files = Directory.GetFiles(path);
-        return files.ToList();
     }
 }
