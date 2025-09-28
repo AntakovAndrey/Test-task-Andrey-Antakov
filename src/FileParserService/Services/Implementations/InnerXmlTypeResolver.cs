@@ -22,6 +22,10 @@ public class InnerXmlTypeResolver : IInnerXmlTypeResolver
     {
         var document = new XmlDocument();
         document.LoadXml(innerXml);
+        if (document.DocumentElement == null)
+        {
+            throw new XmlException("Invalid InnerXml");
+        }
         string rootName = document.DocumentElement.Name;
         return _innerXmlTypes[rootName];
     }
