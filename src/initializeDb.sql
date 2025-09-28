@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS "Module" (
+	"Module" TEXT PRIMARY KEY NOT NULL,
+	"ModuleState" TEXT NOT NULL
+)
