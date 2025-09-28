@@ -1,19 +1,22 @@
 ﻿using DataProcessorService.Repositories.Interfaces;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using SharedModels.Configurations;
 using SharedModels.Models;
 
 namespace DataProcessorService.Repositories.Implementations;
 
 public class ModuleRepository : IModuleRepository
 {
+    private readonly DatabaseConnectionConfiguration _databaseConnectionConfiguration;
     private readonly SqliteConnection _connection;
     private readonly ILogger<ModuleRepository> _logger;
 
-    public ModuleRepository(ILogger<ModuleRepository> logger)
+    public ModuleRepository(ILogger<ModuleRepository> logger, IOptions<DatabaseConnectionConfiguration> dbConnectionConfiguration)
     {
-        _connection = new SqliteConnection("Data Source=D:\\repos\\Test-task-Andrey-Antakov\\src\\DataProcessorService\\1.db");
-        
+        _databaseConnectionConfiguration = dbConnectionConfiguration.Value;
+        _connection = new SqliteConnection(_databaseConnectionConfiguration.ConnectionString);
         _logger = logger;
     }
 
@@ -43,10 +46,5 @@ public class ModuleRepository : IModuleRepository
         {
             await _connection.CloseAsync();
         }
-    }
-
-    public async Task AddAsync(System.Reflection.Module module)
-    {
-        throw new NotImplementedException();
     }
 }
